@@ -23,6 +23,8 @@ type Tool = {
   /** Loaded on first use: most tools are heavy and most pages never need them. */
   Panel: ComponentType;
   devOnly?: boolean;
+  /** False when the panel needs Escape itself: Excalidraw uses it to deselect and leave a tool. */
+  closesOnEscape?: boolean;
 };
 
 const allTools: Tool[] = [
@@ -41,6 +43,7 @@ const allTools: Tool[] = [
     layout: 'full',
     key: 'D',
     Panel: lazy(() => import('./DiagramPanel').then((m) => ({ default: m.DiagramPanel }))),
+    closesOnEscape: false,
   },
   {
     title: 'Data model',
@@ -72,19 +75,8 @@ const allTools: Tool[] = [
 const tools = allTools.filter((tool) => !tool.devOnly || import.meta.env.DEV);
 const groups = [...new Set(tools.map((tool) => tool.group))];
 
-const CLOSES_ON_ESCAPE_FIRST = [
-  // The app's dialogs, menus and selects. Excalidraw's properties panel also uses these roles,
-  // for parts that are always visible.
-  '[role="dialog"]:not(.excalidraw *)',
-  '[role="menu"]:not(.excalidraw *)',
-  '[role="listbox"]',
-  // Excalidraw's text editor, popovers, menus and dialogs.
-  'textarea.excalidraw-wysiwyg',
-  '[data-radix-popper-content-wrapper]',
-  '.excalidraw .dropdown-menu',
-  '.excalidraw .context-menu',
-  '.excalidraw .Modal',
-].join(', ');
+// The app's dialogs, menus and selects.
+const CLOSES_ON_ESCAPE_FIRST = '[role="dialog"], [role="menu"], [role="listbox"]';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
 const shortcutLabel = (key: string) => (isMac ? `⌥${key}` : `Alt+${key}`);
@@ -109,10 +101,10 @@ export function Toolbox() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || open.closesOnEscape === false) return;
     function onKeyDown(event: KeyboardEvent) {
-      // Escape first closes what is open on top of the panel (a menu, a dialog, Excalidraw's text
-      // editor), the next one closes the panel. Checked before those handle the key.
+      // Escape first closes what is open on top of the panel (a menu, a dialog), the next one
+      // closes the panel. Checked before those handle the key.
       if (event.key !== 'Escape' || document.querySelector(CLOSES_ON_ESCAPE_FIRST)) return;
       setOpen(null);
     }
