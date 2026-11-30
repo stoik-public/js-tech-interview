@@ -18,18 +18,26 @@ export function ScoreReceipt({ report, session }: Props) {
 
   return (
     <aside aria-label="Score" className="border-gray-2 rounded-md border bg-white shadow-md">
-      <div className="px-5 py-4">
-        <div className="text-gray-7 flex items-center justify-between">
-          <span>Security score</span>
-          {isUpdating && <Loader className="size-4" />}
-        </div>
-        <p
+      <div className="relative px-5 py-4">
+        {isUpdating && <Loader className="absolute top-4 right-5 size-4" />}
+        <dl
           aria-live="polite"
-          className={`mt-1 flex items-center gap-3 transition-opacity ${stale ? 'opacity-40' : ''}`}
+          className={`grid grid-cols-2 gap-4 transition-opacity ${stale ? 'opacity-40' : ''}`}
         >
-          <span className="text-[34px] leading-[1.2] font-medium tabular-nums">{report.score}</span>
-          <LevelBadge level={report.level} />
-        </p>
+          <div>
+            <dt className="text-gray-7">Security score</dt>
+            <dd className="mt-1 text-[34px] leading-[1.2] font-medium tabular-nums">
+              {report.score}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-gray-7">Security level</dt>
+            {/* As tall as the score, so the badge sits on its line. */}
+            <dd className="mt-1 flex h-[1.2em] items-center text-[34px]">
+              <LevelBadge level={report.level} />
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <div

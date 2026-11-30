@@ -19,6 +19,9 @@ function renderCompanyPage() {
 }
 
 const scoreCard = () => screen.getByRole('complementary', { name: 'Score' });
+// The first term: "Security score" is also the last line of the breakdown.
+const figure = (term: string) =>
+  within(scoreCard()).getAllByText(term, { selector: 'dt' })[0]?.nextElementSibling?.textContent;
 const publishButton = () => within(scoreCard()).getByRole('button', { name: 'Publish report' });
 
 describe('a company with a draft report', () => {
@@ -31,7 +34,8 @@ describe('a company with a draft report', () => {
     renderCompanyPage();
 
     expect(await screen.findByText('Draft')).toBeDefined();
-    expect(within(scoreCard()).getByText('55', { selector: 'p > span' })).toBeDefined();
+    expect(figure('Security score')).toBe('55');
+    expect(figure('Security level')).toBe('Weak');
     expect(within(scoreCard()).getAllByText('−20', { selector: 'dd' })).toHaveLength(2);
     expect(within(scoreCard()).getByText('3, tier up to 5')).toBeDefined();
     expect(screen.getByRole('link', { name: 'Nov 2026: 45, Weak' })).toBeDefined();
@@ -57,7 +61,8 @@ describe('a company with a draft report', () => {
     release(ok(draftReport({ score: 75, level: 'Good', updatedAt: '2026-11-21T10:00:00.000Z' })));
 
     await waitFor(() => expect(publishButton().getAttribute('aria-disabled')).toBe('false'));
-    expect(within(scoreCard()).getByText('75', { selector: 'p > span' })).toBeDefined();
+    expect(figure('Security score')).toBe('75');
+    expect(figure('Security level')).toBe('Good');
     expect(api.callsTo('PUT /protect/reports/report-1').at(-1)?.body).toEqual({
       phishingClickRatePct: 18,
       leakedPasswords: 0,
