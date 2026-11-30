@@ -15,4 +15,9 @@ export type SecurityScore = {
 export abstract class ScoreCalculator {
   /** Throws a BusinessRuleError when the signals cannot be scored (out of range). */
   abstract score(signals: SecuritySignals): Promise<SecurityScore>;
+  /**
+   * The level a stored breakdown gives under the scoring rules in force, for the disaster recovery
+   * plan. Throws a BusinessRuleError when the breakdown is not one this calculator produced.
+   */
+  abstract levelOf(breakdown: SecurityScore['breakdown']): Promise<SecurityLevel>;
 }

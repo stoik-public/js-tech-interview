@@ -69,3 +69,7 @@ _Avoid_: Send, finalize, lock
 **Published report**:
 What the client received that month. It never changes.
 _Avoid_: Statement
+
+**Disaster recovery plan**:
+The action that recomputes the security level of every report, draft or published, from its score breakdown and the scoring rules, and replaces the levels that differ. The only change a published report accepts: it repairs a level stored out of step with its breakdown, never the score.
+_Avoid_: Re-score, migration, fix

@@ -56,9 +56,21 @@ export function computeSecurityScore(signals: SecuritySignals, rules: ScoringRul
   });
 
   const totalPenalty = lines.reduce((sum, line) => sum + line.penalty, 0);
+  const breakdown = { lines, totalPenalty };
+
+  return { score: 100 - totalPenalty, level: levelOf(breakdown, rules), breakdown };
+}
+
+/**
+ * The level of a breakdown: the first one whose `below` is above 100 minus its total penalty. The
+ * disaster recovery plan uses it on stored breakdowns, so it never looks at the signals.
+ */
+export function levelOf(
+  { totalPenalty }: Pick<ScoreBreakdown, 'totalPenalty'>,
+  rules: ScoringRules,
+): SecurityLevel {
   const score = 100 - totalPenalty;
   const level = rules.levels.find((b) => b.below === undefined || score < b.below);
   if (!level) throw new Error(`The scoring rules have no level for a score of ${score}`);
-
-  return { score, level: level.level, breakdown: { lines, totalPenalty } };
+  return level.level;
 }

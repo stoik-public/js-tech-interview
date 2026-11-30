@@ -138,5 +138,8 @@ export type ProtectCompanyDetail = {
 
 export type ReportDetail = Report & { company: ProtectCompany };
 
+/** How many reports the disaster recovery plan went through, and how many levels it changed. */
+export type RecoveryPlanResult = { reports: number; changedLevels: number };
+
 /** The security level legend: the scores each level covers, from the lowest level up. */
 export type ScoreScale = { levels: { level: SecurityLevel; minScore: number; maxScore: number }[] };

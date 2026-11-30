@@ -13,6 +13,8 @@ import { HttpGetReportController } from 'src/protect/use-cases/get-report/contro
 import { HttpListCompaniesController } from 'src/protect/use-cases/list-companies/controller.http';
 import { HttpPublishReportController } from 'src/protect/use-cases/publish-report/controller.http';
 import { PublishReportUseCase } from 'src/protect/use-cases/publish-report/use-case';
+import { HttpRunRecoveryPlanController } from 'src/protect/use-cases/run-recovery-plan/controller.http';
+import { RunRecoveryPlanUseCase } from 'src/protect/use-cases/run-recovery-plan/use-case';
 import { HttpStartReportController } from 'src/protect/use-cases/start-report/controller.http';
 import { StartReportUseCase } from 'src/protect/use-cases/start-report/use-case';
 import { HttpUpdateSignalsController } from 'src/protect/use-cases/update-signals/controller.http';
@@ -27,6 +29,7 @@ import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-c
     HttpUpdateSignalsController,
     HttpPublishReportController,
     HttpGetReportController,
+    HttpRunRecoveryPlanController,
   ],
   providers: [
     { provide: CompanyRepository, useClass: DrizzleCompanyRepository },
@@ -36,6 +39,7 @@ import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-c
     StartReportUseCase,
     UpdateSignalsUseCase,
     PublishReportUseCase,
+    RunRecoveryPlanUseCase,
   ],
 })
 export class ProtectModule {}

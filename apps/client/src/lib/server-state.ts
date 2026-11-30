@@ -29,6 +29,9 @@ export const queryKeys = {
   protectCompanies: ['protect-companies'] as const,
   protectCompany: (companyId: string) => ['protect-company', companyId] as const,
   report: (reportId: string) => ['report', reportId] as const,
+  /** Prefixes of every company page and every report, to mark them all stale at once. */
+  everyProtectCompany: ['protect-company'] as const,
+  everyReport: ['report'] as const,
 };
 
 export const useProspects = () =>
@@ -179,6 +182,22 @@ export function usePublishReport() {
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompany(report.companyId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompanies });
+    },
+  });
+}
+
+/**
+ * The disaster recovery plan: the API recomputes the level of every report, so every list, company
+ * page and report shows the recomputed levels.
+ */
+export function useRunRecoveryPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.runRecoveryPlan,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompanies });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.everyProtectCompany });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.everyReport });
     },
   });
 }

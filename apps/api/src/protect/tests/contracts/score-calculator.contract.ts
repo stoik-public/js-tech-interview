@@ -45,5 +45,18 @@ export function describeScoreCalculator(name: string, calculator: () => ScoreCal
       expect(failure).toBeInstanceOf(BusinessRuleError);
       expect(failure).toMatchObject({ code: 'scoring.signalOutOfRange' });
     });
+
+    it('gives a stored breakdown the level it was scored with', async () => {
+      const { level, breakdown } = await calculator().score(ACME_SIGNALS);
+
+      await expect(calculator().levelOf(breakdown)).resolves.toBe(level);
+      await expect(
+        calculator().levelOf((await calculator().score(NO_SIGNALS)).breakdown),
+      ).resolves.toBe('Good');
+    });
+
+    it('cannot read a breakdown it did not produce', async () => {
+      await expect(calculator().levelOf({})).rejects.toThrow(BusinessRuleError);
+    });
   });
 }

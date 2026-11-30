@@ -4,4 +4,4 @@
  * The security team owns the scoring rules: the tiers, the penalties and the levels. Other contexts
  * get a score, a security level and its breakdown, never the rules themselves.
  */
-export { scoreSignals } from 'src/scoring/domain/scoring';
+export { levelOfBreakdown, scoreSignals } from 'src/scoring/domain/scoring';

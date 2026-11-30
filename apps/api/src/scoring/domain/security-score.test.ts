@@ -4,7 +4,7 @@ import {
   type ScoringRules,
   type SecuritySignals,
 } from 'src/scoring/domain/scoring-rules';
-import { computeSecurityScore } from 'src/scoring/domain/security-score';
+import { computeSecurityScore, levelOf } from 'src/scoring/domain/security-score';
 
 const clean: SecuritySignals = { phishingClickRatePct: 0, leakedPasswords: 0, unhandledAlerts: 0 };
 
@@ -104,5 +104,18 @@ describe('computeSecurityScore', () => {
       expect(worst.score).toBe(15);
       expect(worst.level).toBe('Weak');
     });
+  });
+});
+
+describe('levelOf', () => {
+  it('gives the level of 100 minus the total penalty, whatever the lines', () => {
+    expect(levelOf({ totalPenalty: 45 }, SCORING_RULES)).toBe('Weak');
+    expect(levelOf({ totalPenalty: 30 }, SCORING_RULES)).toBe('Good');
+  });
+
+  it('agrees with the level of the score it comes from', () => {
+    const result = score({ phishingClickRatePct: 18, leakedPasswords: 3, unhandledAlerts: 2 });
+
+    expect(levelOf(result.breakdown, SCORING_RULES)).toBe(result.level);
   });
 });

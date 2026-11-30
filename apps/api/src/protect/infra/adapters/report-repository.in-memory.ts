@@ -18,9 +18,19 @@ export class InMemoryReportRepository implements ReportRepository {
     return latest ? Report.hydrate(structuredClone(latest[1]), latest[0]) : null;
   }
 
+  async findAll(): Promise<Report[]> {
+    return [...this.snapshots]
+      .sort(([, a], [, b]) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map(([id, props]) => Report.hydrate(structuredClone(props), id));
+  }
+
   async save(report: Report): Promise<void> {
     const props = report.getProps();
-    if (this.snapshots.get(report.id)?.status === 'published') {
+    const stored = this.snapshots.get(report.id);
+    if (
+      stored?.status === 'published' &&
+      stored.publishedAt?.getTime() !== props.publishedAt?.getTime()
+    ) {
       throw new ConflictError(ReportError.Published, 'A published report is read-only');
     }
     const anotherDraft = [...this.snapshots].some(

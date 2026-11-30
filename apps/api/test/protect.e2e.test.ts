@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 
 import type { Db } from 'src/core/infra/db/database';
@@ -103,6 +104,21 @@ describe('Protect: draft and published reports (e2e)', () => {
       signals: acme,
       company: { id: companyId, name: 'Acme Logistics' },
     });
+  });
+
+  it('recomputes the levels from the breakdowns, published reports included', async () => {
+    const reportId = await givenADraft();
+    await api().post(`/api/protect/reports/${reportId}/publish`).expect(201);
+    await db.update(tables.report).set({ level: 'Good' }).where(eq(tables.report.id, reportId));
+
+    const { body } = await api().post('/api/protect/reports/recovery-plan').expect(201);
+    expect(body).toEqual({ reports: 1, changedLevels: 1 });
+
+    const { body: read } = await api().get(`/api/protect/reports/${reportId}`).expect(200);
+    expect(read).toMatchObject({ status: 'published', score: 55, level: 'Weak' });
+    await api()
+      .post('/api/protect/reports/recovery-plan')
+      .expect(201, { reports: 1, changedLevels: 0 });
   });
 
   it('starts the next draft from the signals of the latest report', async () => {

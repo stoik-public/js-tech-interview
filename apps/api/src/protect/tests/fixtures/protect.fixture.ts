@@ -1,4 +1,5 @@
 import { StubClock } from 'src/core/infra/adapters/clock.stub';
+import { NoopUnitOfWork } from 'src/core/infra/adapters/unit-of-work.noop';
 import { Company } from 'src/protect/domain/company/company';
 import { Report } from 'src/protect/domain/report/report';
 import { ScoredSignals } from 'src/protect/domain/report/scored-signals';
@@ -7,6 +8,7 @@ import { InMemoryCompanyRepository } from 'src/protect/infra/adapters/company-re
 import { InMemoryReportRepository } from 'src/protect/infra/adapters/report-repository.in-memory';
 import { StubScoreCalculator } from 'src/protect/infra/adapters/score-calculator.stub';
 import { PublishReportUseCase } from 'src/protect/use-cases/publish-report/use-case';
+import { RunRecoveryPlanUseCase } from 'src/protect/use-cases/run-recovery-plan/use-case';
 import { StartReportUseCase } from 'src/protect/use-cases/start-report/use-case';
 import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-case';
 
@@ -27,6 +29,12 @@ export class ProtectFixture {
   );
   readonly updateSignals = new UpdateSignalsUseCase(this.reports, this.scoreCalculator, this.clock);
   readonly publishReport = new PublishReportUseCase(this.reports, this.clock);
+  readonly runRecoveryPlan = new RunRecoveryPlanUseCase(
+    this.reports,
+    this.scoreCalculator,
+    new NoopUnitOfWork(),
+    this.clock,
+  );
 
   async givenACompany(): Promise<string> {
     const company = Company.create({ name: 'Acme Logistics' }, this.clock.now());

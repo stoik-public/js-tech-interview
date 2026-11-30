@@ -3,7 +3,8 @@ import {
   type SecurityScore,
   ScoreCalculator,
 } from 'src/protect/domain/ports/score-calculator.port';
-import type { SecuritySignals } from 'src/protect/domain/report/security-signals';
+import { ReportError } from 'src/protect/domain/report/error';
+import type { SecurityLevel, SecuritySignals } from 'src/protect/domain/report/security-signals';
 
 /**
  * Predictable scores for tests: 100, minus 1 point per 2% of clicks, minus 5 points per leaked
@@ -19,7 +20,21 @@ export class StubScoreCalculator implements ScoreCalculator {
       5 * signals.leakedPasswords +
       5 * signals.unhandledAlerts;
     const score = Math.max(0, 100 - penalty);
-    const level = score < 70 ? 'Weak' : 'Good';
-    return { score, level, breakdown: { ...signals } };
+    return { score, level: levelOfScore(score), breakdown: { ...signals } };
+  }
+
+  /** The stub's breakdown is the signals: it scores them again. */
+  async levelOf(breakdown: SecurityScore['breakdown']): Promise<SecurityLevel> {
+    const { phishingClickRatePct, leakedPasswords, unhandledAlerts } = breakdown;
+    if (
+      typeof phishingClickRatePct !== 'number' ||
+      typeof leakedPasswords !== 'number' ||
+      typeof unhandledAlerts !== 'number'
+    ) {
+      throw new BusinessRuleError(ReportError.UnreadableBreakdown, 'The breakdown has no signals');
+    }
+    return (await this.score({ phishingClickRatePct, leakedPasswords, unhandledAlerts })).level;
   }
 }
+
+const levelOfScore = (score: number): SecurityLevel => (score < 70 ? 'Weak' : 'Good');

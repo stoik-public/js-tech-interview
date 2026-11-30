@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, or } from 'drizzle-orm';
 
 import { ConflictError } from 'src/core/domain/errors';
 import { Database } from 'src/core/infra/db/database';
@@ -29,14 +29,28 @@ export class DrizzleReportRepository implements ReportRepository {
     return row ? ReportMapper.fromRowToDomain(row) : null;
   }
 
+  async findAll(): Promise<Report[]> {
+    const rows = await this.database.db.select().from(report).orderBy(asc(report.createdAt));
+    return rows.map(ReportMapper.fromRowToDomain);
+  }
+
   async save(entity: Report): Promise<void> {
     const data = ReportMapper.fromDomainToRow(entity);
-    // Only a stored draft is overwritten. Another request may have published the report since
-    // it was read: the update then matches no row, and a rewrite of the report is never applied.
+    // A stored draft is overwritten, a published report only by a copy read since its publication
+    // (same `publishedAt`). Another request may have published the report since it was read: the
+    // update then matches no row, and a rewrite of the report is never applied.
+    const { publishedAt } = entity.getProps();
     const updated = await this.database.db
       .update(report)
       .set(data)
-      .where(and(eq(report.id, entity.id), eq(report.status, 'draft')))
+      .where(
+        and(
+          eq(report.id, entity.id),
+          publishedAt
+            ? or(eq(report.status, 'draft'), eq(report.publishedAt, publishedAt))
+            : eq(report.status, 'draft'),
+        ),
+      )
       .returning({ id: report.id });
     if (updated.length > 0) return;
     try {

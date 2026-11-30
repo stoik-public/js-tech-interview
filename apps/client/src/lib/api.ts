@@ -11,6 +11,7 @@ import type {
   ProspectListItem,
   Quote,
   QuoteConfiguration,
+  RecoveryPlanResult,
   ReportDetail,
   ScoreScale,
   SecuritySignals,
@@ -78,4 +79,5 @@ export const api = {
   publishReport: (reportId: string) =>
     request<Report>('POST', `/protect/reports/${reportId}/publish`),
   report: (reportId: string) => request<ReportDetail>('GET', `/protect/reports/${reportId}`),
+  runRecoveryPlan: () => request<RecoveryPlanResult>('POST', '/protect/reports/recovery-plan'),
 };

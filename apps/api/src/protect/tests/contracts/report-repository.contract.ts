@@ -91,5 +91,53 @@ export function describeReportRepository(name: string, harness: () => Promise<Ha
       await expect(second).rejects.toThrow(ConflictError);
       await expect(second).rejects.toMatchObject({ code: 'protect.report.draftInProgress' });
     });
+
+    it('finds every report, oldest first', async () => {
+      const published = await aDraftReport(company, NOW);
+      published.publish(later(1));
+      await repository.save(published);
+      const draft = await aDraftReport(company, later(2));
+      await repository.save(draft);
+
+      expect((await repository.findAll()).map((report) => report.id)).toEqual([
+        published.id,
+        draft.id,
+      ]);
+    });
+
+    it('overwrites a published report with a copy read since, which only recovers its level', async () => {
+      const published = await aDraftReport(company);
+      published.publish(NOW);
+      await repository.save(published);
+      const copy = await repository.findById(published.id);
+      if (!copy) throw new Error('The report was saved');
+      const otherLevel = published.result.level === 'Good' ? 'Weak' : 'Good';
+
+      copy.recoverLevel(otherLevel, later(1));
+      await repository.save(copy);
+
+      expect((await repository.findById(published.id))?.getProps()).toEqual({
+        ...published.getProps(),
+        result: { ...published.result, level: otherLevel },
+        updatedAt: later(1),
+      });
+    });
+
+    it('publishes a draft only once, even from two copies', async () => {
+      const draft = await aDraftReport(company);
+      await repository.save(draft);
+      const first = await repository.findById(draft.id);
+      const second = await repository.findById(draft.id);
+      if (!first || !second) throw new Error('The report was saved');
+      first.publish(later(1));
+      await repository.save(first);
+
+      second.publish(later(2));
+
+      await expect(repository.save(second)).rejects.toMatchObject({
+        code: 'protect.report.published',
+      });
+      expect((await repository.findById(draft.id))?.getProps()).toEqual(first.getProps());
+    });
   });
 }

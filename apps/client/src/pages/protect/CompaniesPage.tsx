@@ -9,6 +9,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { SearchInput } from '../../ui/SearchInput';
 import { TableSkeleton } from '../../ui/Skeleton';
 import { RowLink, Table, Td, Th, Tr } from '../../ui/Table';
+import { RecoveryPlanAction } from './RecoveryPlanAction';
 import { LevelBadge, formatMonth } from './score';
 
 /** Every client of Stoïk Protect, with its latest report and its report in progress. */
@@ -20,7 +21,9 @@ export function CompaniesPage() {
 
   return (
     <>
-      <PageHeader icon={IconBuildingSkyscraper} breadcrumbs={[{ label: 'Companies' }]} />
+      <PageHeader icon={IconBuildingSkyscraper} breadcrumbs={[{ label: 'Companies' }]}>
+        <RecoveryPlanAction />
+      </PageHeader>
       <Page>
         <div className="mb-4 flex justify-end">
           <SearchInput label="Search companies" value={search} onChange={setSearch} />
