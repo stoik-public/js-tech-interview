@@ -30,10 +30,10 @@ describe('computeSecurityScore', () => {
         leakedPasswords: [{ upTo: null, penalty: 2 }],
         unhandledAlerts: [{ upTo: null, penalty: 3 }],
       },
-      levels: [{ level: 'Critical', below: 95 }, { level: 'Good' }],
+      levels: [{ level: 'Weak', below: 95 }, { level: 'Good' }],
     };
 
-    expect(computeSecurityScore(clean, rules)).toMatchObject({ score: 94, level: 'Critical' });
+    expect(computeSecurityScore(clean, rules)).toMatchObject({ score: 94, level: 'Weak' });
   });
 
   it('returns a breakdown with the inputs, the tiers and the penalties', () => {

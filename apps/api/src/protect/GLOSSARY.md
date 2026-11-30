@@ -47,7 +47,7 @@ The points a signal takes off 100.
 _Avoid_: Malus, deduction
 
 **Security level**:
-The label of a range of scores: Critical, Weak or Good. The security levels in force are listed in the security level legend.
+The label of a range of scores: Weak or Good. The security levels in force are listed in the security level legend.
 _Avoid_: Band, grade, rating, risk level
 
 **Score breakdown**:

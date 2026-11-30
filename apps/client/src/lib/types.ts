@@ -96,7 +96,7 @@ export type Signal = 'phishingClickRatePct' | 'leakedPasswords' | 'unhandledAler
 /** Whole numbers. The phishing click rate is a percentage. */
 export type SecuritySignals = Record<Signal, number>;
 
-export type SecurityLevel = 'Critical' | 'Weak' | 'Good';
+export type SecurityLevel = 'Weak' | 'Good';
 
 export type ReportStatus = 'draft' | 'published';
 

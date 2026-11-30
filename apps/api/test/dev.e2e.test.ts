@@ -83,7 +83,7 @@ describe('Developer routes (e2e)', () => {
       'protect.report',
     ]);
     expect(model.enums).toContainEqual(
-      expect.objectContaining({ name: 'SecurityLevel', values: ['Critical', 'Weak', 'Good'] }),
+      expect.objectContaining({ name: 'SecurityLevel', values: ['Weak', 'Good'] }),
     );
 
     const { body: routes } = await api().get('/api/dev/routes?test=protect').expect(200);

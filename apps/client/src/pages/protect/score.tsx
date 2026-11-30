@@ -1,11 +1,10 @@
 import type { SecurityLevel, ScoreBreakdown, Signal } from '../../lib/types';
 import { Badge, type Tone } from '../../ui/Badge';
 
-const LEVEL_TONES: Record<SecurityLevel, Tone> = { Critical: 'red', Weak: 'orange', Good: 'green' };
+const LEVEL_TONES: Record<SecurityLevel, Tone> = { Weak: 'orange', Good: 'green' };
 
 /** Bar fills of the score chart: different lightness too, so the levels differ without color. */
 export const LEVEL_FILLS: Record<SecurityLevel, string> = {
-  Critical: 'bg-red-7',
   Weak: 'bg-orange-5',
   Good: 'bg-green-6',
 };

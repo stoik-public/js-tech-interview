@@ -1,7 +1,7 @@
 -- IF NOT EXISTS: the migrator creates the schema first, for its own history table.
 CREATE SCHEMA IF NOT EXISTS "protect";
 --> statement-breakpoint
-CREATE TYPE "protect"."SecurityLevel" AS ENUM('Critical', 'Weak', 'Good');--> statement-breakpoint
+CREATE TYPE "protect"."SecurityLevel" AS ENUM('Weak', 'Good');--> statement-breakpoint
 CREATE TYPE "protect"."ReportStatus" AS ENUM('draft', 'published');--> statement-breakpoint
 CREATE TABLE "protect"."company" (
 	"id" text PRIMARY KEY NOT NULL,

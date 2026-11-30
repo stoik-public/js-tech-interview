@@ -10,7 +10,7 @@ export type Signal = (typeof SIGNALS)[number];
  */
 export type SecuritySignals = Record<Signal, number>;
 
-export const SECURITY_LEVELS = ['Critical', 'Weak', 'Good'] as const;
+export const SECURITY_LEVELS = ['Weak', 'Good'] as const;
 
 export type SecurityLevel = (typeof SECURITY_LEVELS)[number];
 

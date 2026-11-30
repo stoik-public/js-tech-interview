@@ -186,7 +186,6 @@
       "name": "SecurityLevel",
       "schema": "protect",
       "values": [
-        "Critical",
         "Weak",
         "Good"
       ]
