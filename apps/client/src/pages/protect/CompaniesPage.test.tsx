@@ -7,6 +7,7 @@ import { fakeApi, ok } from '../../test/fake-api';
 import { report } from '../../test/protect-fixtures';
 import { createQueryClient, pageWrapper } from '../../test/providers';
 import { CompaniesPage } from './CompaniesPage';
+import { formatPublishedAt } from './score';
 
 const acme = (level: SecurityLevel): ProtectCompanyListItem => ({
   id: 'company-1',
@@ -61,7 +62,9 @@ describe('the companies', () => {
     const acmeRow = await screen.findByRole('row', { name: /Acme Logistics/ });
     expect(within(acmeRow).getByText('45')).toBeDefined();
     expect(within(acmeRow).getByText('Weak')).toBeDefined();
-    expect(within(acmeRow).getByText('Nov 2026')).toBeDefined();
+    // To the minute, in the reader's time zone: the test does not pin one.
+    expect(within(acmeRow).getByText(formatPublishedAt(report().publishedAt))).toBeDefined();
+    expect(formatPublishedAt('2026-11-01T14:05:00.000Z')).toMatch(/^\d{2}:05$/);
     expect(within(acmeRow).getByText('In progress')).toBeDefined();
 
     const zetaRow = screen.getByRole('row', { name: /Zeta Corp/ });

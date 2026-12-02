@@ -11,7 +11,7 @@ import { SearchInput } from '../../ui/SearchInput';
 import { TableSkeleton } from '../../ui/Skeleton';
 import { RowLink, Table, Td, Th, Tr } from '../../ui/Table';
 import { RecoveryPlanAction } from './RecoveryPlanAction';
-import { LevelBadge, formatMonth } from './score';
+import { LevelBadge, formatPublishedAt } from './score';
 
 /**
  * Every client of Stoïk Protect, with what it received: its last published report. A draft is only
@@ -56,7 +56,7 @@ export function CompaniesPage() {
                   <Td>
                     {latestReport ? (
                       <span className="whitespace-nowrap">
-                        {formatMonth(latestReport.publishedAt)}
+                        {formatPublishedAt(latestReport.publishedAt)}
                       </span>
                     ) : (
                       <span className="text-gray-6">Never published</span>

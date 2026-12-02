@@ -35,6 +35,13 @@ export function LevelBadge({ level }: { level: SecurityLevel }) {
 export const formatMonth = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
+/**
+ * When a report was published, as HH:MM in the reader's time zone: the reports published during a
+ * session are told apart by their time. The month of a report says which one it is.
+ */
+export const formatPublishedAt = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 /** The score as a receipt: 100, one penalty per signal, then the score. */
 export function ScoreLines({ breakdown, score }: { breakdown: ScoreBreakdown; score: number }) {
   return (

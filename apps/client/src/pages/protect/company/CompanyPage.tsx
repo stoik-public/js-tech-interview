@@ -12,7 +12,7 @@ import { EmptyState } from '../../../ui/EmptyState';
 import { Skeleton } from '../../../ui/Skeleton';
 import { RowLink, Table, Td, Th, Tr } from '../../../ui/Table';
 import { useToast } from '../../../ui/Toast';
-import { LevelBadge, formatMonth } from '../score';
+import { LevelBadge, formatMonth, formatPublishedAt } from '../score';
 import { LevelLegend, ScoreHistory } from '../ScoreHistory';
 import { DraftReportDrawer } from './DraftReportDrawer';
 
@@ -142,6 +142,7 @@ function PublishedReports({ reports, scale }: { reports: ReportSummary[]; scale?
             <Th>Report</Th>
             <Th align="right">Score</Th>
             <Th>Security level</Th>
+            <Th>Published</Th>
           </tr>
         </thead>
         <tbody>
@@ -155,6 +156,9 @@ function PublishedReports({ reports, scale }: { reports: ReportSummary[]; scale?
               <Td align="right">{report.score}</Td>
               <Td>
                 <LevelBadge level={report.level} />
+              </Td>
+              <Td>
+                <span className="whitespace-nowrap">{formatPublishedAt(report.publishedAt)}</span>
               </Td>
             </Tr>
           ))}
