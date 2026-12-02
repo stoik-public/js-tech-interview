@@ -10,6 +10,7 @@ import {
   ProtectQueries,
   type ReportDetail,
   type ReportSummary,
+  type ReportView,
 } from 'src/protect/domain/ports/protect-queries.port';
 import { ReportError } from 'src/protect/domain/report/error';
 import { report, company } from 'src/protect/infra/db/schema';
@@ -43,15 +44,24 @@ export class DrizzleProtectQueries implements ProtectQueries {
 
   private drafts() {
     return this.database.db
-      .select({
-        companyId: report.companyId,
-        id: report.id,
-        score: report.score,
-        level: report.level,
-      })
+      .select({ companyId: report.companyId, id: report.id })
       .from(report)
       .where(eq(report.status, 'draft'))
       .as('draft');
+  }
+
+  private async findDraft(companyId: string) {
+    const [draft] = await this.database.db
+      .select()
+      .from(report)
+      .where(and(eq(report.companyId, companyId), eq(report.status, 'draft')));
+    return draft;
+  }
+
+  private async getCompanyRow(companyId: string) {
+    const [row] = await this.database.db.select().from(company).where(eq(company.id, companyId));
+    if (!row) throw new ResourceNotFoundError(CompanyError.NotFound, 'Company not found');
+    return row;
   }
 
   async listCompanies(): Promise<CompanySummary[]> {
@@ -66,7 +76,7 @@ export class DrizzleProtectQueries implements ProtectQueries {
           level: latest.level,
           publishedAt: latest.publishedAt,
         },
-        draft: { id: draft.id, score: draft.score, level: draft.level },
+        draftId: draft.id,
       })
       .from(company)
       .leftJoin(latest, eq(latest.companyId, company.id))
@@ -75,29 +85,30 @@ export class DrizzleProtectQueries implements ProtectQueries {
     return rows.map((row) => ({
       ...CompanyMapper.fromRowToDto(row.company),
       latestReport: row.report ? toReportSummary(row.report) : null,
-      draft: row.draft,
+      hasDraft: row.draftId !== null,
     }));
   }
 
   async getCompany(companyId: string): Promise<CompanyDetail> {
-    const db = this.database.db;
-    const [row] = await db.select().from(company).where(eq(company.id, companyId));
-    if (!row) throw new ResourceNotFoundError(CompanyError.NotFound, 'Company not found');
-
-    const [draft] = await db
-      .select()
-      .from(report)
-      .where(and(eq(report.companyId, companyId), eq(report.status, 'draft')));
-    const reports = await db
+    const row = await this.getCompanyRow(companyId);
+    const draft = await this.findDraft(companyId);
+    const reports = await this.database.db
       .select(reportColumns)
       .from(report)
       .where(and(eq(report.companyId, companyId), eq(report.status, 'published')))
       .orderBy(desc(report.publishedAt));
     return {
       company: CompanyMapper.fromRowToDto(row),
-      draft: draft ? ReportMapper.fromDomainToDto(ReportMapper.fromRowToDomain(draft)) : null,
+      hasDraft: draft !== undefined,
       reports: reports.map(toReportSummary),
     };
+  }
+
+  async getDraftReport(companyId: string): Promise<ReportView> {
+    await this.getCompanyRow(companyId);
+    const draft = await this.findDraft(companyId);
+    if (!draft) throw new ResourceNotFoundError(ReportError.DraftNotFound, 'No draft report');
+    return ReportMapper.fromDomainToDto(ReportMapper.fromRowToDomain(draft));
   }
 
   async getReport(reportId: string): Promise<ReportDetail> {

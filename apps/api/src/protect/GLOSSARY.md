@@ -31,6 +31,8 @@ The security alerts left unhandled for more than a week. Owned by Managed Defens
 
 ### Scoring
 
+The scoring context owns the security score formula and the scoring rules. Protect stores the score, the security level and the breakdown it returns, never the rules.
+
 **Security score**:
 A number out of 100: 100 minus one penalty per signal. A higher score is better.
 _Avoid_: Rating, grade, risk score

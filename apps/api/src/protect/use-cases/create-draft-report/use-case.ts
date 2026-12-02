@@ -11,11 +11,11 @@ import { Report } from 'src/protect/domain/report/report';
 import { ScoredSignals } from 'src/protect/domain/report/scored-signals';
 import { NO_SIGNALS } from 'src/protect/domain/report/security-signals';
 
-export type StartReportCommand = { companyId: string };
+export type CreateDraftReportCommand = { companyId: string };
 
 /** Starts the next month's draft from the signals of the company's latest report. */
 @Injectable()
-export class StartReportUseCase {
+export class CreateDraftReportUseCase {
   constructor(
     private readonly companyRepository: CompanyRepository,
     private readonly reportRepository: ReportRepository,
@@ -23,7 +23,7 @@ export class StartReportUseCase {
     private readonly clock: Clock,
   ) {}
 
-  async execute({ companyId }: StartReportCommand): Promise<Report> {
+  async execute({ companyId }: CreateDraftReportCommand): Promise<Report> {
     const company = await this.companyRepository.findById(companyId);
     if (!company) throw new ResourceNotFoundError(CompanyError.NotFound, 'Company not found');
 

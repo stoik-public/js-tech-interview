@@ -7,9 +7,9 @@ import type { SecuritySignals } from 'src/protect/domain/report/security-signals
 import { InMemoryCompanyRepository } from 'src/protect/infra/adapters/company-repository.in-memory';
 import { InMemoryReportRepository } from 'src/protect/infra/adapters/report-repository.in-memory';
 import { StubScoreCalculator } from 'src/protect/infra/adapters/score-calculator.stub';
+import { CreateDraftReportUseCase } from 'src/protect/use-cases/create-draft-report/use-case';
 import { PublishReportUseCase } from 'src/protect/use-cases/publish-report/use-case';
 import { RunRecoveryPlanUseCase } from 'src/protect/use-cases/run-recovery-plan/use-case';
-import { StartReportUseCase } from 'src/protect/use-cases/start-report/use-case';
 import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-case';
 
 import { ACME_SIGNALS } from '../builders';
@@ -21,7 +21,7 @@ export class ProtectFixture {
   readonly reports = new InMemoryReportRepository();
   private readonly scoreCalculator = new StubScoreCalculator();
 
-  readonly startReport = new StartReportUseCase(
+  readonly createDraftReport = new CreateDraftReportUseCase(
     this.companies,
     this.reports,
     this.scoreCalculator,

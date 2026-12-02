@@ -25,15 +25,17 @@ export type ReportView = {
 /** A published report, as listed and charted. */
 export type ReportSummary = Pick<ReportView, 'id' | 'score' | 'level'> & { publishedAt: Date };
 
+// A company read carries only whether a draft exists: its score is read with the draft, so the
+// security team never mistakes it for what the client received.
+
 export type CompanySummary = CompanyView & {
   latestReport: ReportSummary | null;
-  draft: Pick<ReportView, 'id' | 'score' | 'level'> | null;
+  hasDraft: boolean;
 };
 
 export type CompanyDetail = {
   company: CompanyView;
-  /** The report in progress, if any. */
-  draft: ReportView | null;
+  hasDraft: boolean;
   /** Newest first. */
   reports: ReportSummary[];
 };
@@ -46,6 +48,8 @@ export abstract class ProtectQueries {
   abstract listCompanies(): Promise<CompanySummary[]>;
   /** Fails with a ResourceNotFoundError when the company does not exist. */
   abstract getCompany(companyId: string): Promise<CompanyDetail>;
+  /** Fails with a ResourceNotFoundError when the company does not exist or has no draft report. */
+  abstract getDraftReport(companyId: string): Promise<ReportView>;
   /** Fails with a ResourceNotFoundError when there is no published report with this id. */
   abstract getReport(reportId: string): Promise<ReportDetail>;
 }

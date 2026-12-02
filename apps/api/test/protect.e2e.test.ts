@@ -17,7 +17,9 @@ describe('Protect: draft and published reports (e2e)', () => {
 
   /** Starts a draft and gives it the signals of Acme Logistics. */
   async function givenADraft(): Promise<string> {
-    const { body } = await api().post(`/api/protect/companies/${companyId}/reports`).expect(201);
+    const { body } = await api()
+      .post(`/api/protect/companies/${companyId}/draft-report`)
+      .expect(201);
     await api().put(`/api/protect/reports/${body.id}`).send(acme).expect(200);
     return body.id;
   }
@@ -34,7 +36,9 @@ describe('Protect: draft and published reports (e2e)', () => {
   afterAll(() => app.close());
 
   it('starts a first report with no signals', async () => {
-    const { body } = await api().post(`/api/protect/companies/${companyId}/reports`).expect(201);
+    const { body } = await api()
+      .post(`/api/protect/companies/${companyId}/draft-report`)
+      .expect(201);
 
     expect(body).toMatchObject({
       companyId,
@@ -44,13 +48,13 @@ describe('Protect: draft and published reports (e2e)', () => {
       level: 'Good',
       publishedAt: null,
     });
-    await api().post(`/api/protect/companies/${companyId}/reports`).expect(409);
-    await api().post('/api/protect/companies/unknown/reports').expect(404);
+    await api().post(`/api/protect/companies/${companyId}/draft-report`).expect(409);
+    await api().post('/api/protect/companies/unknown/draft-report').expect(404);
   });
 
   it('re-scores a draft when its signals change, with a breakdown that adds up', async () => {
     const { body: draft } = await api()
-      .post(`/api/protect/companies/${companyId}/reports`)
+      .post(`/api/protect/companies/${companyId}/draft-report`)
       .expect(201);
 
     const { body } = await api().put(`/api/protect/reports/${draft.id}`).send(acme).expect(200);
@@ -64,8 +68,30 @@ describe('Protect: draft and published reports (e2e)', () => {
       ],
       totalPenalty: 45,
     });
+    const { body: read } = await api()
+      .get(`/api/protect/companies/${companyId}/draft-report`)
+      .expect(200);
+    expect(read).toMatchObject({ id: draft.id, score: 55, level: 'Weak' });
+    expect(read.scoreBreakdown).toEqual(body.scoreBreakdown);
+  });
+
+  it('reads the draft report of a company, only while it is a draft', async () => {
+    await api()
+      .get(`/api/protect/companies/${companyId}/draft-report`)
+      .expect(404)
+      .expect(({ body }) => expect(body.code).toBe('protect.report.draftNotFound'));
+    await api()
+      .get('/api/protect/companies/unknown/draft-report')
+      .expect(404)
+      .expect(({ body }) => expect(body.code).toBe('protect.company.notFound'));
+
+    const reportId = await givenADraft();
     const { body: detail } = await api().get(`/api/protect/companies/${companyId}`).expect(200);
-    expect(detail.draft).toMatchObject({ id: draft.id, score: 55, level: 'Weak' });
+    expect(detail).toMatchObject({ hasDraft: true, reports: [] });
+    expect(detail).not.toHaveProperty('draft');
+
+    await api().post(`/api/protect/reports/${reportId}/publish`).expect(201);
+    await api().get(`/api/protect/companies/${companyId}/draft-report`).expect(404);
   });
 
   it('rejects signals out of range', async () => {
@@ -125,7 +151,9 @@ describe('Protect: draft and published reports (e2e)', () => {
     const reportId = await givenADraft();
     await api().post(`/api/protect/reports/${reportId}/publish`).expect(201);
 
-    const { body } = await api().post(`/api/protect/companies/${companyId}/reports`).expect(201);
+    const { body } = await api()
+      .post(`/api/protect/companies/${companyId}/draft-report`)
+      .expect(201);
 
     expect(body).toMatchObject({ status: 'draft', signals: acme, score: 55 });
   });
@@ -137,11 +165,11 @@ describe('Protect: draft and published reports (e2e)', () => {
     await api().get('/api/protect/reports/unknown').expect(404);
   });
 
-  it('lists the companies with their latest report and their draft', async () => {
+  it('lists the companies with their latest published report and whether they have a draft', async () => {
     const first = await givenADraft();
     await api().post(`/api/protect/reports/${first}/publish`).expect(201);
     const { body: second } = await api()
-      .post(`/api/protect/companies/${companyId}/reports`)
+      .post(`/api/protect/companies/${companyId}/draft-report`)
       .expect(201);
     await api()
       .put(`/api/protect/reports/${second.id}`)
@@ -156,9 +184,9 @@ describe('Protect: draft and published reports (e2e)', () => {
         id: companyId,
         name: 'Acme Logistics',
         latestReport: expect.objectContaining({ id: first, score: 55, level: 'Weak' }),
-        draft: { id: second.id, score: 75, level: 'Good' },
+        hasDraft: true,
       }),
-      expect.objectContaining({ name: 'Zeta Corp', latestReport: null, draft: null }),
+      expect.objectContaining({ name: 'Zeta Corp', latestReport: null, hasDraft: false }),
     ]);
   });
 
@@ -166,13 +194,13 @@ describe('Protect: draft and published reports (e2e)', () => {
     const first = await givenADraft();
     await api().post(`/api/protect/reports/${first}/publish`).expect(201);
     const { body: second } = await api()
-      .post(`/api/protect/companies/${companyId}/reports`)
+      .post(`/api/protect/companies/${companyId}/draft-report`)
       .expect(201);
     await api().post(`/api/protect/reports/${second.id}/publish`).expect(201);
 
     const { body } = await api().get(`/api/protect/companies/${companyId}`).expect(200);
 
-    expect(body.draft).toBeNull();
+    expect(body.hasDraft).toBe(false);
     expect(body.reports.map((report: { id: string }) => report.id)).toEqual([second.id, first]);
     await api().get('/api/protect/companies/unknown').expect(404);
   });
