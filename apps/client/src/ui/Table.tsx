@@ -11,9 +11,20 @@ export function Table({ children }: { children: ReactNode }) {
   );
 }
 
-export function Th({ children, align = 'left' }: Align & { children?: ReactNode }) {
+type Span = { colSpan?: number; rowSpan?: number };
+
+/** A header can span columns, to group the headers below it, or rows, beside such a group. */
+export function Th({
+  children,
+  align = 'left',
+  colSpan,
+  rowSpan,
+}: Align & Span & { children?: ReactNode }) {
   return (
     <th
+      colSpan={colSpan}
+      rowSpan={rowSpan}
+      scope={colSpan ? 'colgroup' : 'col'}
       className={`border-gray-1 text-gray-6 border-b p-3 text-xs font-medium whitespace-nowrap ${align === 'right' ? 'text-right' : 'text-left'}`}
     >
       {children}

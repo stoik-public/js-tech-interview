@@ -5,6 +5,7 @@ import { PageHeader } from '../../layout/PageHeader';
 import { useProtectCompanies } from '../../lib/server-state';
 import { useListFilters } from '../../lib/use-list-filters';
 import { ErrorAlert } from '../../ui/Alert';
+import { Badge } from '../../ui/Badge';
 import { EmptyState } from '../../ui/EmptyState';
 import { SearchInput } from '../../ui/SearchInput';
 import { TableSkeleton } from '../../ui/Skeleton';
@@ -12,7 +13,10 @@ import { RowLink, Table, Td, Th, Tr } from '../../ui/Table';
 import { RecoveryPlanAction } from './RecoveryPlanAction';
 import { LevelBadge, formatMonth } from './score';
 
-/** Every client of Stoïk Protect, with its latest report and its report in progress. */
+/**
+ * Every client of Stoïk Protect, with what it received: its last published report. A draft is only
+ * flagged, its score shows in the draft editor of the company page.
+ */
 export function CompaniesPage() {
   const companies = useProtectCompanies();
   const { search, setSearch, matches } = useListFilters();
@@ -29,44 +33,39 @@ export function CompaniesPage() {
           <SearchInput label="Search companies" value={search} onChange={setSearch} />
         </div>
         <ErrorAlert error={companies.error} />
-        {companies.isPending && <TableSkeleton columns={4} />}
+        {companies.isPending && <TableSkeleton columns={5} />}
         {companies.data && visible.length > 0 && (
           <Table>
             <thead>
               <tr>
-                <Th>Company</Th>
-                <Th align="right">Latest report</Th>
-                <Th>Published</Th>
-                <Th align="right">In progress</Th>
+                <Th rowSpan={2}>Company</Th>
+                <Th colSpan={3}>Last published report</Th>
+                <Th rowSpan={2}>Draft</Th>
+              </tr>
+              <tr>
+                <Th align="right">Security score</Th>
+                <Th>Security level</Th>
+                <Th>Month</Th>
               </tr>
             </thead>
             <tbody>
-              {visible.map((company) => (
-                <Tr key={company.id}>
+              {visible.map(({ id, name, latestReport, hasDraft }) => (
+                <Tr key={id}>
                   <Td>
-                    <RowLink to={`/protect/companies/${company.id}`}>{company.name}</RowLink>
+                    <RowLink to={`/protect/companies/${id}`}>{name}</RowLink>
                   </Td>
-                  <Td align="right">
-                    {company.latestReport ? (
-                      <ScoreCell {...company.latestReport} />
-                    ) : (
-                      <span className="text-gray-6">None yet</span>
-                    )}
-                  </Td>
+                  <Td align="right">{latestReport ? latestReport.score : <None />}</Td>
+                  <Td>{latestReport ? <LevelBadge level={latestReport.level} /> : <None />}</Td>
                   <Td>
-                    {company.latestReport && (
+                    {latestReport ? (
                       <span className="whitespace-nowrap">
-                        {formatMonth(company.latestReport.publishedAt)}
+                        {formatMonth(latestReport.publishedAt)}
                       </span>
-                    )}
-                  </Td>
-                  <Td align="right">
-                    {company.draft ? (
-                      <ScoreCell {...company.draft} />
                     ) : (
-                      <span className="text-gray-6">No draft</span>
+                      <span className="text-gray-6">Never published</span>
                     )}
                   </Td>
+                  <Td>{hasDraft && <Badge tone="blue">In progress</Badge>}</Td>
                 </Tr>
               ))}
             </tbody>
@@ -82,17 +81,10 @@ export function CompaniesPage() {
   );
 }
 
-function ScoreCell({
-  score,
-  level,
-}: {
-  score: number;
-  level: Parameters<typeof LevelBadge>[0]['level'];
-}) {
+function None() {
   return (
-    <span className="inline-flex items-center gap-2">
-      {score}
-      <LevelBadge level={level} />
+    <span className="text-gray-6" aria-label="None">
+      —
     </span>
   );
 }

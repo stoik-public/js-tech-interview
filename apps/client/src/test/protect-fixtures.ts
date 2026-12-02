@@ -41,7 +41,7 @@ export const companyDetail = (
   overrides: Partial<ProtectCompanyDetail> = {},
 ): ProtectCompanyDetail => ({
   company: { id: 'company-1', name: 'Acme Logistics', createdAt: '2025-10-01T00:00:00.000Z' },
-  draft: draftReport(),
+  hasDraft: true,
   reports: [report()],
   ...overrides,
 });

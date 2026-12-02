@@ -13,7 +13,7 @@ const acme = (level: SecurityLevel): ProtectCompanyListItem => ({
   name: 'Acme Logistics',
   createdAt: '2025-10-01T00:00:00.000Z',
   latestReport: report({ score: 45, level }),
-  draft: null,
+  hasDraft: false,
 });
 
 describe('the disaster recovery plan', () => {
@@ -38,5 +38,34 @@ describe('the disaster recovery plan', () => {
     expect(await screen.findByText('3 reports recomputed, 1 level changed')).toBeDefined();
     expect(await within(row).findByText('Weak')).toBeDefined();
     expect(api.callsTo('POST /protect/reports/recovery-plan')).toHaveLength(1);
+  });
+});
+
+describe('the companies', () => {
+  it('show the last published report, and only flag a draft', async () => {
+    fakeApi({
+      'GET /protect/companies': () =>
+        ok([
+          { ...acme('Weak'), hasDraft: true },
+          {
+            id: 'company-2',
+            name: 'Zeta Corp',
+            createdAt: '2025-10-01T00:00:00.000Z',
+            latestReport: null,
+            hasDraft: false,
+          },
+        ]),
+    });
+    render(<CompaniesPage />, { wrapper: pageWrapper(createQueryClient()) });
+
+    const acmeRow = await screen.findByRole('row', { name: /Acme Logistics/ });
+    expect(within(acmeRow).getByText('45')).toBeDefined();
+    expect(within(acmeRow).getByText('Weak')).toBeDefined();
+    expect(within(acmeRow).getByText('Nov 2026')).toBeDefined();
+    expect(within(acmeRow).getByText('In progress')).toBeDefined();
+
+    const zetaRow = screen.getByRole('row', { name: /Zeta Corp/ });
+    expect(within(zetaRow).getByText('Never published')).toBeDefined();
+    expect(within(zetaRow).queryByText('In progress')).toBeNull();
   });
 });
