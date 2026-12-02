@@ -28,9 +28,11 @@ export const queryKeys = {
   scoreScale: ['score-scale'] as const,
   protectCompanies: ['protect-companies'] as const,
   protectCompany: (companyId: string) => ['protect-company', companyId] as const,
+  draftReport: (companyId: string) => ['draft-report', companyId] as const,
   report: (reportId: string) => ['report', reportId] as const,
-  /** Prefixes of every company page and every report, to mark them all stale at once. */
+  /** Prefixes of every company page, draft and report, to mark them all stale at once. */
   everyProtectCompany: ['protect-company'] as const,
+  everyDraftReport: ['draft-report'] as const,
   everyReport: ['report'] as const,
 };
 
@@ -149,6 +151,14 @@ export const useProtectCompany = (companyId: string) =>
     queryFn: () => api.protectCompany(companyId),
   });
 
+/** The draft report of a company, read only while the draft editor is open. */
+export const useDraftReport = (companyId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.draftReport(companyId),
+    queryFn: () => api.draftReport(companyId),
+    enabled,
+  });
+
 export const useReport = (reportId: string) =>
   useQuery({ queryKey: queryKeys.report(reportId), queryFn: () => api.report(reportId) });
 
@@ -156,12 +166,18 @@ export const useReport = (reportId: string) =>
 export const useScoreScale = () =>
   useQuery({ queryKey: queryKeys.scoreScale, queryFn: api.scoreScale, staleTime: Infinity });
 
-/** Starts the next month's draft of a company. */
-export function useStartReport() {
+/** Creates the next month's draft report of a company. */
+export function useCreateDraftReport() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (companyId: string) => api.startReport(companyId),
+    mutationFn: (companyId: string) => api.createDraftReport(companyId),
     onSuccess: (report) => {
+      queryClient.setQueryData(queryKeys.draftReport(report.companyId), report);
+      // The drawer opens at once, without waiting for the company page to be read again.
+      queryClient.setQueryData<ProtectCompanyDetail>(
+        queryKeys.protectCompany(report.companyId),
+        (detail) => detail && { ...detail, hasDraft: true },
+      );
       void queryClient.invalidateQueries({
         queryKey: queryKeys.protectCompany(report.companyId),
       });
@@ -176,9 +192,10 @@ export function usePublishReport() {
   return useMutation({
     mutationFn: (reportId: string) => api.publishReport(reportId),
     onSuccess: (report) => {
+      queryClient.removeQueries({ queryKey: queryKeys.draftReport(report.companyId) });
       queryClient.setQueryData<ProtectCompanyDetail>(
         queryKeys.protectCompany(report.companyId),
-        (detail) => detail && { ...detail, draft: null },
+        (detail) => detail && { ...detail, hasDraft: false },
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompany(report.companyId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompanies });
@@ -197,6 +214,7 @@ export function useRunRecoveryPlan() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompanies });
       void queryClient.invalidateQueries({ queryKey: queryKeys.everyProtectCompany });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.everyDraftReport });
       void queryClient.invalidateQueries({ queryKey: queryKeys.everyReport });
     },
   });
@@ -213,13 +231,9 @@ export function useSignalUpdates(companyId: string) {
       /** The API saves the signals and re-scores the draft. */
       save: (reportId: string, signals: SecuritySignals) => api.updateSignals(reportId, signals),
 
-      /** Shows a re-scored draft where the company appears: its page now, the list when it opens. */
+      /** Shows the re-scored draft. The company reads only flag a draft, so they stay fresh. */
       applySaved: (report: Report) => {
-        queryClient.setQueryData<ProtectCompanyDetail>(
-          queryKeys.protectCompany(companyId),
-          (detail) => detail && { ...detail, draft: report },
-        );
-        void queryClient.invalidateQueries({ queryKey: queryKeys.protectCompanies });
+        queryClient.setQueryData(queryKeys.draftReport(companyId), report);
       },
     }),
     [queryClient, companyId],

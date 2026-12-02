@@ -72,8 +72,10 @@ export const api = {
   protectCompanies: () => request<ProtectCompanyListItem[]>('GET', '/protect/companies'),
   protectCompany: (companyId: string) =>
     request<ProtectCompanyDetail>('GET', `/protect/companies/${companyId}`),
-  startReport: (companyId: string) =>
-    request<Report>('POST', `/protect/companies/${companyId}/reports`),
+  draftReport: (companyId: string) =>
+    request<Report>('GET', `/protect/companies/${companyId}/draft-report`),
+  createDraftReport: (companyId: string) =>
+    request<Report>('POST', `/protect/companies/${companyId}/draft-report`),
   updateSignals: (reportId: string, signals: SecuritySignals) =>
     request<Report>('PUT', `/protect/reports/${reportId}`, signals),
   publishReport: (reportId: string) =>

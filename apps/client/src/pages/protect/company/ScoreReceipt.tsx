@@ -9,10 +9,10 @@ import { Tooltip } from '../../../ui/Tooltip';
 import { LevelBadge, ScoreLines } from '../score';
 import type { ReportSession } from './useLiveReport';
 
-type Props = { report: Report; session: ReportSession };
+type Props = { report: Report; session: ReportSession; onPublished: () => void };
 
 /** The score computed by the API, line by line, and the publication of the report. */
-export function ScoreReceipt({ report, session }: Props) {
+export function ScoreReceipt({ report, session, onPublished }: Props) {
   const { isUpdating, error, blockedReason } = session;
   const stale = isUpdating || error;
 
@@ -48,13 +48,24 @@ export function ScoreReceipt({ report, session }: Props) {
 
       <div className="border-gray-2 space-y-3 border-t px-5 py-4">
         <ErrorAlert error={error} />
-        <Publication report={report} blockedReason={blockedReason} />
+        <Publication report={report} blockedReason={blockedReason} onPublished={onPublished} />
+        <p className="text-gray-7 text-sm">
+          Publishing sends this report to the client and freezes it. It can't be changed afterwards.
+        </p>
       </div>
     </aside>
   );
 }
 
-function Publication({ report, blockedReason }: { report: Report; blockedReason: string | null }) {
+function Publication({
+  report,
+  blockedReason,
+  onPublished,
+}: {
+  report: Report;
+  blockedReason: string | null;
+  onPublished: () => void;
+}) {
   const publish = usePublishReport();
   const toast = useToast();
 
@@ -74,7 +85,10 @@ function Publication({ report, blockedReason }: { report: Report; blockedReason:
       title="Publish this report?"
       confirmLabel="Publish report"
       onConfirm={() => publish.mutateAsync(report.id)}
-      onSuccess={() => toast('Report published')}
+      onSuccess={() => {
+        toast('Report published');
+        onPublished();
+      }}
     >
       <p className="text-gray-7 mt-2">
         The report is sent to the client with a score of {report.score} ({report.level}). It can no

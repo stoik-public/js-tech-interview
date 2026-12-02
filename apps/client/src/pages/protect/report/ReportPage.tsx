@@ -3,12 +3,11 @@ import { useParams } from 'react-router';
 
 import { Page } from '../../../layout/Page';
 import { PageHeader } from '../../../layout/PageHeader';
-import { formatDate } from '../../../lib/format';
 import { useReport } from '../../../lib/server-state';
 import type { ReportDetail } from '../../../lib/types';
 import { ErrorAlert } from '../../../ui/Alert';
 import { Skeleton } from '../../../ui/Skeleton';
-import { LevelBadge, formatMonth, ScoreLines } from '../score';
+import { LevelBadge, formatMonth, formatPublishedAt, ScoreLines } from '../score';
 
 /** A monthly report as the client received it: read-only. */
 export function ReportPage() {
@@ -40,7 +39,7 @@ function ReportRecord({ report }: { report: ReportDetail }) {
     <>
       <h1 className="text-[22px] leading-[1.4] font-medium">{report.company.name}</h1>
       {report.publishedAt && (
-        <p className="text-gray-7 mt-1">Published on {formatDate(report.publishedAt)}</p>
+        <p className="text-gray-7 mt-1">Published at {formatPublishedAt(report.publishedAt)}</p>
       )}
 
       <div className="bg-gray-0 mt-6 flex items-center gap-3 rounded-md px-4 py-3">

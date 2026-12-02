@@ -8,15 +8,16 @@ import { DrizzleCompanyRepository } from 'src/protect/infra/adapters/company-rep
 import { DrizzleProtectQueries } from 'src/protect/infra/adapters/protect-queries.drizzle';
 import { DrizzleReportRepository } from 'src/protect/infra/adapters/report-repository.drizzle';
 import { InProcessScoreCalculator } from 'src/protect/infra/adapters/score-calculator.in-process';
+import { HttpCreateDraftReportController } from 'src/protect/use-cases/create-draft-report/controller.http';
+import { CreateDraftReportUseCase } from 'src/protect/use-cases/create-draft-report/use-case';
 import { HttpGetCompanyController } from 'src/protect/use-cases/get-company/controller.http';
+import { HttpGetDraftReportController } from 'src/protect/use-cases/get-draft-report/controller.http';
 import { HttpGetReportController } from 'src/protect/use-cases/get-report/controller.http';
 import { HttpListCompaniesController } from 'src/protect/use-cases/list-companies/controller.http';
 import { HttpPublishReportController } from 'src/protect/use-cases/publish-report/controller.http';
 import { PublishReportUseCase } from 'src/protect/use-cases/publish-report/use-case';
 import { HttpRunRecoveryPlanController } from 'src/protect/use-cases/run-recovery-plan/controller.http';
 import { RunRecoveryPlanUseCase } from 'src/protect/use-cases/run-recovery-plan/use-case';
-import { HttpStartReportController } from 'src/protect/use-cases/start-report/controller.http';
-import { StartReportUseCase } from 'src/protect/use-cases/start-report/use-case';
 import { HttpUpdateSignalsController } from 'src/protect/use-cases/update-signals/controller.http';
 import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-case';
 
@@ -25,7 +26,8 @@ import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-c
   controllers: [
     HttpListCompaniesController,
     HttpGetCompanyController,
-    HttpStartReportController,
+    HttpCreateDraftReportController,
+    HttpGetDraftReportController,
     HttpUpdateSignalsController,
     HttpPublishReportController,
     HttpGetReportController,
@@ -36,7 +38,7 @@ import { UpdateSignalsUseCase } from 'src/protect/use-cases/update-signals/use-c
     { provide: ReportRepository, useClass: DrizzleReportRepository },
     { provide: ProtectQueries, useClass: DrizzleProtectQueries },
     { provide: ScoreCalculator, useClass: InProcessScoreCalculator },
-    StartReportUseCase,
+    CreateDraftReportUseCase,
     UpdateSignalsUseCase,
     PublishReportUseCase,
     RunRecoveryPlanUseCase,

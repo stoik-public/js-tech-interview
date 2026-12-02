@@ -123,15 +123,15 @@ export type ProtectCompany = { id: string; name: string; createdAt: string };
 /** A published report, as listed and charted. */
 export type ReportSummary = Pick<Report, 'id' | 'score' | 'level'> & { publishedAt: string };
 
+/** The score of a company is the one of its latest published report: a draft is only flagged. */
 export type ProtectCompanyListItem = ProtectCompany & {
   latestReport: ReportSummary | null;
-  draft: Pick<Report, 'id' | 'score' | 'level'> | null;
+  hasDraft: boolean;
 };
 
 export type ProtectCompanyDetail = {
   company: ProtectCompany;
-  /** The report in progress, if any. */
-  draft: Report | null;
+  hasDraft: boolean;
   /** Newest first. */
   reports: ReportSummary[];
 };

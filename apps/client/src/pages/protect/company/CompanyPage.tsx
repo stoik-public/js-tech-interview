@@ -1,31 +1,44 @@
-import { IconBuildingSkyscraper, IconPlus } from '@tabler/icons-react';
-import { useParams } from 'react-router';
+import { IconBuildingSkyscraper, IconPencil, IconPlus } from '@tabler/icons-react';
+import { useParams, useSearchParams } from 'react-router';
 
 import { Page } from '../../../layout/Page';
 import { PageHeader } from '../../../layout/PageHeader';
-import { useProtectCompany, useScoreScale, useStartReport } from '../../../lib/server-state';
-import type { Report, ReportSummary, ScoreScale } from '../../../lib/types';
-import { ErrorAlert } from '../../../ui/Alert';
-import { Badge } from '../../../ui/Badge';
+import { useCreateDraftReport, useProtectCompany, useScoreScale } from '../../../lib/server-state';
+import type { ReportSummary, ScoreScale } from '../../../lib/types';
+import { Alert, ErrorAlert } from '../../../ui/Alert';
 import { Button } from '../../../ui/Button';
 import { Card } from '../../../ui/Card';
 import { EmptyState } from '../../../ui/EmptyState';
 import { Skeleton } from '../../../ui/Skeleton';
 import { RowLink, Table, Td, Th, Tr } from '../../../ui/Table';
 import { useToast } from '../../../ui/Toast';
-import { LevelBadge, formatMonth } from '../score';
+import { LevelBadge, formatMonth, formatPublishedAt } from '../score';
 import { LevelLegend, ScoreHistory } from '../ScoreHistory';
-import { ScoreReceipt } from './ScoreReceipt';
-import { SignalsForm } from './SignalsForm';
-import { useLiveReport } from './useLiveReport';
+import { DraftReportDrawer } from './DraftReportDrawer';
 
-/** A company: its draft report, then its published reports. */
+/**
+ * A company: its published reports. Its draft report, if any, is edited in a drawer kept in the URL
+ * (`?draft`), so a reload keeps it open and Back closes it.
+ */
 export function CompanyPage() {
   const { companyId = '' } = useParams();
   const detail = useProtectCompany(companyId);
   const scale = useScoreScale();
+  const [params, setParams] = useSearchParams();
   const company = detail.data?.company;
-  const draft = detail.data?.draft;
+  const hasDraft = detail.data?.hasDraft ?? false;
+  const drawerOpen = hasDraft && params.has('draft');
+
+  function openDraft() {
+    const next = new URLSearchParams(params);
+    next.set('draft', '');
+    setParams(next);
+  }
+  function closeDraft() {
+    const next = new URLSearchParams(params);
+    next.delete('draft');
+    setParams(next, { replace: true });
+  }
 
   return (
     <>
@@ -35,55 +48,89 @@ export function CompanyPage() {
           { label: 'Companies', to: '/protect/companies' },
           { label: company?.name ?? 'Company' },
         ]}
-        status={draft && <Badge tone="blue">Draft</Badge>}
       >
-        {detail.data && !draft && <StartReport companyId={companyId} />}
+        {detail.data &&
+          (hasDraft ? (
+            <Button size="xs" onClick={openDraft}>
+              <IconPencil aria-hidden size={16} stroke={1.5} />
+              Edit draft report
+            </Button>
+          ) : (
+            <NewDraftReport companyId={companyId} onCreated={openDraft} />
+          ))}
       </PageHeader>
       <Page width="wide">
         <ErrorAlert error={detail.error ?? scale.error} />
         {detail.isPending && <CompanySkeleton />}
         {company && <h1 className="mb-6 text-[22px] leading-[1.4] font-medium">{company.name}</h1>}
-        {draft && (
-          // Remount when the draft changes so the form starts from its saved signals.
-          <DraftReportWorkspace key={draft.id} report={draft} />
+        {hasDraft && (
+          <div className="mb-6">
+            <Alert
+              action={
+                <Button size="xs" variant="light" onClick={openDraft}>
+                  Edit
+                </Button>
+              }
+            >
+              A draft report is in progress. It is not sent to the client yet.
+            </Alert>
+          </div>
         )}
         {detail.data && <Reports reports={detail.data.reports} scale={scale.data} />}
       </Page>
+      {company && (
+        <DraftReportDrawer
+          companyId={companyId}
+          companyName={company.name}
+          open={drawerOpen}
+          onClose={closeDraft}
+        />
+      )}
     </>
   );
 }
 
-function DraftReportWorkspace({ report }: { report: Report }) {
-  const session = useLiveReport(report);
-  return (
-    <div className="mb-8 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <SignalsForm session={session} />
-      <div className="lg:sticky lg:top-[66px]">
-        <ScoreReceipt report={report} session={session} />
-      </div>
-    </div>
-  );
-}
-
-function StartReport({ companyId }: { companyId: string }) {
-  const start = useStartReport();
+function NewDraftReport({ companyId, onCreated }: { companyId: string; onCreated: () => void }) {
+  const create = useCreateDraftReport();
   const toast = useToast();
   return (
     <Button
       size="xs"
-      loading={start.isPending}
-      onClick={() => start.mutate(companyId, { onSuccess: () => toast('Draft report started') })}
+      loading={create.isPending}
+      onClick={() =>
+        create.mutate(companyId, {
+          onSuccess: () => {
+            toast('Draft report started');
+            onCreated();
+          },
+        })
+      }
     >
       <IconPlus aria-hidden size={16} stroke={1.5} />
-      Start report
+      New draft report
     </Button>
   );
 }
 
 function Reports({ reports, scale }: { reports: ReportSummary[]; scale?: ScoreScale }) {
-  if (reports.length === 0) {
-    return <EmptyState icon={IconBuildingSkyscraper}>No report published yet.</EmptyState>;
-  }
+  return (
+    <section aria-labelledby="published-reports" className="space-y-4">
+      <div>
+        <h2 id="published-reports" className="text-base font-medium">
+          Published reports
+        </h2>
+        <p className="text-gray-7 text-sm">Sent to the client. They never change.</p>
+      </div>
+      {reports.length === 0 ? (
+        <EmptyState icon={IconBuildingSkyscraper}>No report published yet.</EmptyState>
+      ) : (
+        <PublishedReports reports={reports} scale={scale} />
+      )}
+    </section>
+  );
+}
+
+function PublishedReports({ reports, scale }: { reports: ReportSummary[]; scale?: ScoreScale }) {
   return (
     <div className="space-y-4">
       <Card title="Last 12 reports" actions={scale && <LevelLegend scale={scale} />}>
@@ -95,6 +142,7 @@ function Reports({ reports, scale }: { reports: ReportSummary[]; scale?: ScoreSc
             <Th>Report</Th>
             <Th align="right">Score</Th>
             <Th>Security level</Th>
+            <Th>Published</Th>
           </tr>
         </thead>
         <tbody>
@@ -109,6 +157,9 @@ function Reports({ reports, scale }: { reports: ReportSummary[]; scale?: ScoreSc
               <Td>
                 <LevelBadge level={report.level} />
               </Td>
+              <Td>
+                <span className="whitespace-nowrap">{formatPublishedAt(report.publishedAt)}</span>
+              </Td>
             </Tr>
           ))}
         </tbody>
@@ -121,11 +172,10 @@ function CompanySkeleton() {
   return (
     <div role="status" aria-label="Loading">
       <Skeleton className="mb-6 h-7 w-64" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-[320px] rounded-md" />
-        <Skeleton className="h-[320px] rounded-md" />
-      </div>
-      <Skeleton className="mt-8 h-[260px] rounded-md" />
+      <Skeleton className="mb-2 h-5 w-40" />
+      <Skeleton className="mb-4 h-4 w-56" />
+      <Skeleton className="h-[260px] rounded-md" />
+      <Skeleton className="mt-4 h-[200px] rounded-md" />
     </div>
   );
 }

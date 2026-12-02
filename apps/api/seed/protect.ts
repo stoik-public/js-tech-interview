@@ -1,4 +1,4 @@
-// Demo data of the protect test: companies with 12 monthly reports and a draft report.
+// Demo data of the protect test: companies with 12 monthly reports, most of them with a draft report.
 import { count } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
@@ -26,21 +26,21 @@ type CompanySpec = {
   first: Signals;
   /** The signals of the latest report. */
   latest: Signals;
-  /** The signals of the report in progress. */
-  draft: Signals;
+  /** The signals of the report in progress, if this month's report is not started yet. */
+  draft?: Signals;
 };
 
 const companies: CompanySpec[] = [
   // 55, Weak, under the scoring rules v1.
   { name: 'Acme Logistics', first: [26, 6, 6], latest: [18, 3, 2], draft: [18, 3, 2] },
-  { name: 'Atelier Moreau', first: [12, 1, 2], latest: [4, 0, 0], draft: [3, 0, 0] },
+  { name: 'Atelier Moreau', first: [12, 1, 2], latest: [4, 0, 0] },
   { name: 'Brightpath Clinics', first: [35, 8, 12], latest: [22, 4, 6], draft: [20, 4, 5] },
-  { name: 'Cabinet Lefèvre', first: [8, 0, 1], latest: [6, 0, 1], draft: [5, 0, 0] },
+  { name: 'Cabinet Lefèvre', first: [8, 0, 1], latest: [6, 0, 1] },
   { name: 'Delta Freight', first: [40, 9, 15], latest: [31, 7, 11], draft: [30, 6, 11] },
-  { name: 'Helios Énergie', first: [15, 2, 3], latest: [9, 1, 1], draft: [9, 1, 0] },
+  { name: 'Helios Énergie', first: [15, 2, 3], latest: [9, 1, 1] },
   { name: 'Lumen Studio', first: [5, 0, 0], latest: [14, 2, 3], draft: [16, 2, 4] },
   { name: 'Northwind Retail', first: [28, 3, 8], latest: [12, 1, 3], draft: [11, 1, 2] },
-  { name: 'Pixel & Co', first: [20, 5, 4], latest: [20, 5, 4], draft: [19, 5, 4] },
+  { name: 'Pixel & Co', first: [20, 5, 4], latest: [20, 5, 4] },
   { name: 'Verdant Foods', first: [45, 12, 20], latest: [16, 2, 4], draft: [14, 2, 3] },
 ];
 
@@ -72,9 +72,10 @@ async function seedCompany(db: Db, spec: CompanySpec) {
     .values({ name: spec.name, createdAt: new Date(firstReportAt.getTime() - 30 * DAY_MS) })
     .returning();
 
-  // One report on the 1st of each month, the latest this month.
+  // One report a month, on the 1st, except the latest: published at seed time, so the reports
+  // published during the session come after it.
   const reports = Array.from({ length: REPORTS }, (_, index) => {
-    const publishedAt = addMonthsUtc(firstReportAt, index);
+    const publishedAt = index === REPORTS - 1 ? now : addMonthsUtc(firstReportAt, index);
     const row = reportRow(
       created.id,
       signalsOfReport(spec, index),
@@ -84,6 +85,7 @@ async function seedCompany(db: Db, spec: CompanySpec) {
   });
   await db.insert(report).values(reports);
 
+  if (!spec.draft) return;
   const draft = reportRow(created.id, toSignals(spec.draft), now);
   await db.insert(report).values({ ...draft, status: 'draft', updatedAt: now });
 }
@@ -98,5 +100,6 @@ export async function seedData(db: Db): Promise<string> {
   for (const spec of companies) {
     await seedCompany(db, spec);
   }
-  return `seeded ${companies.length} companies with ${REPORTS} reports each.`;
+  const drafts = companies.filter((spec) => spec.draft).length;
+  return `seeded ${companies.length} companies with ${REPORTS} reports each, ${drafts} with a draft.`;
 }
