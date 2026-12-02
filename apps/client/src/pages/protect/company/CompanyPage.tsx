@@ -6,7 +6,6 @@ import { PageHeader } from '../../../layout/PageHeader';
 import { useCreateDraftReport, useProtectCompany, useScoreScale } from '../../../lib/server-state';
 import type { ReportSummary, ScoreScale } from '../../../lib/types';
 import { Alert, ErrorAlert } from '../../../ui/Alert';
-import { Badge } from '../../../ui/Badge';
 import { Button } from '../../../ui/Button';
 import { Card } from '../../../ui/Card';
 import { EmptyState } from '../../../ui/EmptyState';
@@ -49,7 +48,6 @@ export function CompanyPage() {
           { label: 'Companies', to: '/protect/companies' },
           { label: company?.name ?? 'Company' },
         ]}
-        status={hasDraft && <Badge tone="blue">Draft</Badge>}
       >
         {detail.data &&
           (hasDraft ? (
@@ -67,13 +65,14 @@ export function CompanyPage() {
         {company && <h1 className="mb-6 text-[22px] leading-[1.4] font-medium">{company.name}</h1>}
         {hasDraft && (
           <div className="mb-6">
-            <Alert>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span>A draft report is in progress. It is not sent to the client yet.</span>
+            <Alert
+              action={
                 <Button size="xs" variant="light" onClick={openDraft}>
                   Edit
                 </Button>
-              </div>
+              }
+            >
+              A draft report is in progress. It is not sent to the client yet.
             </Alert>
           </div>
         )}

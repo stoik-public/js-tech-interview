@@ -17,15 +17,23 @@ const icons = {
   red: IconAlertTriangle,
 };
 
-export function Alert({ tone = 'blue', children }: { tone?: Tone; children: ReactNode }) {
+type Props = {
+  tone?: Tone;
+  /** A button on the right, centred with the icon and the message. */
+  action?: ReactNode;
+  children: ReactNode;
+};
+
+export function Alert({ tone = 'blue', action, children }: Props) {
   const Icon = icons[tone];
   return (
     <div
       role={tone === 'red' ? 'alert' : 'status'}
-      className={`flex gap-2 rounded-md border p-3 text-sm ${tones[tone]}`}
+      className={`flex gap-2 rounded-md border p-3 text-sm ${action ? 'items-center' : ''} ${tones[tone]}`}
     >
       <Icon size={20} stroke={1.5} className="shrink-0" />
-      <div>{children}</div>
+      <div className="flex-1">{children}</div>
+      {action}
     </div>
   );
 }

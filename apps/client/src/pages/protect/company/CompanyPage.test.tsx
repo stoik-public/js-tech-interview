@@ -38,7 +38,7 @@ describe('a company with a draft report', () => {
     expect(
       await screen.findByText('A draft report is in progress. It is not sent to the client yet.'),
     ).toBeDefined();
-    expect(screen.getByText('Draft')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Edit draft report' })).toBeDefined();
     expect(screen.getByRole('heading', { name: 'Published reports' })).toBeDefined();
     expect(screen.getByRole('link', { name: 'Nov 2026: 45, Weak' })).toBeDefined();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -144,7 +144,9 @@ describe('a company with a draft report', () => {
       expect(screen.queryByRole('dialog', { name: 'Draft report · Acme Logistics' })).toBeNull(),
     );
     expect(await screen.findByRole('button', { name: 'New draft report' })).toBeDefined();
-    expect(screen.queryByText('Draft')).toBeNull();
+    expect(
+      screen.queryByText('A draft report is in progress. It is not sent to the client yet.'),
+    ).toBeNull();
   });
 });
 

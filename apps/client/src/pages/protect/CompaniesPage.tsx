@@ -38,14 +38,11 @@ export function CompaniesPage() {
           <Table>
             <thead>
               <tr>
-                <Th rowSpan={2}>Company</Th>
-                <Th colSpan={3}>Last published report</Th>
-                <Th rowSpan={2}>Draft</Th>
-              </tr>
-              <tr>
+                <Th>Company</Th>
                 <Th align="right">Security score</Th>
                 <Th>Security level</Th>
-                <Th>Month</Th>
+                <Th>Published</Th>
+                <Th>Draft</Th>
               </tr>
             </thead>
             <tbody>
