@@ -72,9 +72,10 @@ async function seedCompany(db: Db, spec: CompanySpec) {
     .values({ name: spec.name, createdAt: new Date(firstReportAt.getTime() - 30 * DAY_MS) })
     .returning();
 
-  // One report on the 1st of each month, the latest this month.
+  // One report a month, on the 1st, except the latest: published at seed time, so the reports
+  // published during the session come after it.
   const reports = Array.from({ length: REPORTS }, (_, index) => {
-    const publishedAt = addMonthsUtc(firstReportAt, index);
+    const publishedAt = index === REPORTS - 1 ? now : addMonthsUtc(firstReportAt, index);
     const row = reportRow(
       created.id,
       signalsOfReport(spec, index),
