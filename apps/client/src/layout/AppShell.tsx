@@ -2,6 +2,7 @@ import {
   IconAddressBook,
   IconBriefcase,
   IconBuildingSkyscraper,
+  IconFileInvoice,
   type Icon,
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -27,6 +28,16 @@ const navigation: Record<string, () => ReactNode> = {
     <SidebarItem to="/protect/companies" icon={IconBuildingSkyscraper}>
       Companies
     </SidebarItem>
+  ),
+  cpq: () => (
+    <>
+      <SidebarItem to="/cpq/quotes" icon={IconFileInvoice}>
+        Quotes
+      </SidebarItem>
+      <SidebarItem to="/cpq/contracts" icon={IconBriefcase}>
+        Contracts
+      </SidebarItem>
+    </>
   ),
 };
 

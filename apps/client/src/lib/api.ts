@@ -3,8 +3,16 @@ import type {
   Contract,
   ContractDetail,
   ContractListItem,
+  CpqContract,
+  CpqContractDetail,
+  CpqContractListItem,
+  CpqQuote,
+  CpqQuoteDetail,
+  CpqQuoteListItem,
   HiringTest,
+  PriceBook,
   PricingCatalog,
+  ProductQuantity,
   ProspectDetail,
   ProtectCompanyDetail,
   ProtectCompanyListItem,
@@ -82,4 +90,17 @@ export const api = {
     request<Report>('POST', `/protect/reports/${reportId}/publish`),
   report: (reportId: string) => request<ReportDetail>('GET', `/protect/reports/${reportId}`),
   runRecoveryPlan: () => request<RecoveryPlanResult>('POST', '/protect/reports/recovery-plan'),
+
+  // CPQ
+  priceBook: () => request<PriceBook>('GET', '/cpq/price-book'),
+  cpqQuotes: () => request<CpqQuoteListItem[]>('GET', '/cpq/quotes'),
+  cpqQuote: (quoteId: string) => request<CpqQuoteDetail>('GET', `/cpq/quotes/${quoteId}`),
+  createCpqQuote: (input: { companyName: string }) =>
+    request<CpqQuote>('POST', '/cpq/quotes', input),
+  updateCpqQuote: (quoteId: string, lines: ProductQuantity[]) =>
+    request<CpqQuote>('PUT', `/cpq/quotes/${quoteId}`, { lines }),
+  signCpqQuote: (quoteId: string) => request<CpqContract>('POST', `/cpq/quotes/${quoteId}/sign`),
+  cpqContracts: () => request<CpqContractListItem[]>('GET', '/cpq/contracts'),
+  cpqContract: (contractId: string) =>
+    request<CpqContractDetail>('GET', `/cpq/contracts/${contractId}`),
 };

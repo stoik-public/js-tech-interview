@@ -143,3 +143,65 @@ export type RecoveryPlanResult = { reports: number; changedLevels: number };
 
 /** The security level legend: the scores each level covers, from the lowest level up. */
 export type ScoreScale = { levels: { level: SecurityLevel; minScore: number; maxScore: number }[] };
+
+// ─── CPQ ────────────────────────────────────────────────────────────────────
+
+export type Product = 'mdr' | 'email_security' | 'human_security';
+
+export type ProductQuantity = { product: Product; quantity: number };
+
+/** A product at its list price, per year. */
+export type PricedLine = ProductQuantity & {
+  /** Upper bound of the price tier. */
+  tierUpTo: number;
+  unitPriceCents: number;
+  listPriceCents: number;
+};
+
+export type CpqCompany = { id: string; name: string };
+
+export type CpqQuote = {
+  id: string;
+  companyId: string;
+  status: QuoteStatus;
+  lines: PricedLine[];
+  yearlyTotalCents: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** A draft quote, as listed. */
+export type CpqQuoteListItem = {
+  id: string;
+  company: CpqCompany;
+  lines: ProductQuantity[];
+  yearlyTotalCents: number;
+};
+
+export type CpqQuoteDetail = CpqQuote & {
+  company: CpqCompany;
+  /** The contract a signed quote gave. Null for a draft. */
+  contractId: string | null;
+};
+
+export type CpqContract = {
+  id: string;
+  quoteId: string;
+  companyId: string;
+  startDate: string;
+  endDate: string;
+  lines: PricedLine[];
+  yearlyTotalCents: number;
+};
+
+export type CpqContractListItem = Pick<
+  CpqContract,
+  'id' | 'startDate' | 'endDate' | 'yearlyTotalCents'
+> & { company: CpqCompany };
+
+export type CpqContractDetail = CpqContract & { company: CpqCompany };
+
+export type PriceTier = { minQuantity: number; maxQuantity: number; unitPriceCents: number };
+
+/** What an AE can sell, and the unit price of each quantity. */
+export type PriceBook = { products: { product: Product; tiers: PriceTier[] }[] };
