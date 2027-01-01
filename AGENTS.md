@@ -4,11 +4,13 @@ Brokers create prospects, configure cyber insurance quotes and validate them, wh
 
 A second hiring test, Protect, lives next to it: the security team scores client companies every month in a draft report, and publishing it freezes the report sent to the client. Domain language: [apps/api/src/protect/GLOSSARY.md](apps/api/src/protect/GLOSSARY.md).
 
+A third hiring test, CPQ (Configure, Price, Quote): an account executive quotes security products to a company from a price book, and signing the quote creates a contract. Domain language: [apps/api/src/cpq/GLOSSARY.md](apps/api/src/cpq/GLOSSARY.md).
+
 ## Layout
 
 ```
 apps/api        NestJS API: bounded contexts, see apps/api/AGENTS.md
-apps/client     React + Vite UI (port 3000), proxies /api to the API. Pages live under /insurance and /protect
+apps/client     React + Vite UI (port 3000), proxies /api to the API. Pages live under /insurance, /protect and /cpq
 ```
 
 ## Stack
@@ -43,7 +45,7 @@ New migration: change `apps/api/src/<context>/infra/db/schema.ts`, then `pnpm db
 - No `any`, no non-null assertion (`!`). Comments explain why, not what.
 - Client pages read and change the API's data through `src/lib/server-state.ts` only: it owns the query keys and what goes stale after each change, so a page never writes a query key.
 - Client UI is built from `apps/client/src/ui/` (generic components) and `src/layout/` (app shell, `PageHeader`, `Page`), with the Stoïk tokens of `src/index.css` only. Each page starts with a `PageHeader` (which also sets the document title) and wraps its content in a `Page`.
-- Client UX conventions: list filters live in the URL (`useListFilters`), loading states are skeletons shaped like the content, buttons show `loading` while their request runs, successful actions confirm with `useToast`, creating a prospect happens in a `Dialog`, editing a draft report in a `Drawer` kept in the URL, and actions that cannot be undone in a `ConfirmedAction` (`src/ui/ConfirmedAction.tsx`), and form errors appear next to their field after blur, with focus moved to the first one on submit.
+- Client UX conventions: list filters live in the URL (`useListFilters`), loading states are skeletons shaped like the content, buttons show `loading` while their request runs, successful actions confirm with `useToast`, creating a prospect or a CPQ quote happens in a `Dialog`, editing a draft report in a `Drawer` kept in the URL, and actions that cannot be undone in a `ConfirmedAction` (`src/ui/ConfirmedAction.tsx`), and form errors appear next to their field after blur, with focus moved to the first one on submit.
 - Commits follow Conventional Commits.
 
 ## Before you call it done
@@ -69,6 +71,11 @@ pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e
 | Scoring rules in force                              | `apps/api/src/scoring/domain/scoring.ts`                 |
 | Publication rule (a draft report, once scored)      | `apps/api/src/protect/domain/report/report.ts`           |
 | Live score in the UI                                | `apps/client/src/pages/protect/company/useLiveReport.ts` |
+| List price formula                                  | `apps/api/src/cpq/domain/price-book/list-price.ts`       |
+| Price book (tiers, unit prices)                     | `apps/api/src/cpq/domain/price-book/price-book.ts`       |
+| Price book in force                                 | `apps/api/src/cpq/domain/price-book/pricing.ts`          |
+| Signature rule (a draft quote with a line)          | `apps/api/src/cpq/domain/quote/quote.ts`                 |
+| Live prices of a CPQ quote in the UI                | `apps/client/src/pages/cpq/quote/useLiveQuote.ts`        |
 | Tables of a bounded context                         | `apps/api/src/<context>/infra/db/schema.ts`              |
 | Design tokens and components                        | `apps/client/src/index.css`, `apps/client/src/ui/`       |
 | Toolbox (notes, diagrams, data model, API explorer) | `apps/client/src/toolbox/`                               |

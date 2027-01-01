@@ -10,19 +10,20 @@ src/
 ├── pricing/         pricing rules and the premium formula
 ├── distribution/    companies, quotes and contracts
 ├── scoring/         scoring rules and the security score formula
-└── protect/         companies and their security reports
+├── protect/         companies and their security reports
+└── cpq/             quotes of security products, their price book, and contracts
 seed/                demo data of every test
 scripts/db.ts        database commands: generate, migrate, seed, reset
 ```
 
-`core/infra/dev/tests.ts` lists the hiring tests and the contexts each one is about (Insurance: `distribution` and `pricing`, Protect: `protect` and `scoring`). The client's test switcher and the toolbox read it, so a candidate only sees the tables and routes of their test.
+`core/infra/dev/tests.ts` lists the hiring tests and the contexts each one is about (Insurance: `distribution` and `pricing`, Protect: `protect` and `scoring`, CPQ: `cpq`). The client's test switcher and the toolbox read it, so a candidate only sees the tables and routes of their test.
 
 Each context:
 
 ```
 <context>/
 ├── <context>.module.ts      binds ports to adapters, declares controllers and use cases
-├── public-api.ts            what other contexts may use (`priceQuote`, `scoreSignals`)
+├── public-api.ts            what other contexts may use (`priceQuote`, `scoreSignals`), if they use any
 ├── domain/                  entities, rules, error codes, ports/*.port.ts. No Nest, no database.
 ├── use-cases/<verb-noun>/   use-case.ts, controller.http.ts, dto.http.ts, use-case.test.ts
 ├── infra/                   adapters/<port>.<drizzle|in-memory|in-process|stub>.ts, mappers/,
