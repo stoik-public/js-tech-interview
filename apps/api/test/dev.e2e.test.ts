@@ -43,6 +43,7 @@ describe('Developer routes (e2e)', () => {
     expect(body).toEqual([
       { id: 'insurance', name: 'Insurance', contexts: ['distribution', 'pricing'] },
       { id: 'protect', name: 'Protect', contexts: ['protect', 'scoring'] },
+      { id: 'cpq', name: 'CPQ', contexts: ['cpq'] },
     ]);
   });
 

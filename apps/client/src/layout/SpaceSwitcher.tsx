@@ -2,6 +2,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import {
   IconCheck,
   IconRadar2,
+  IconReceipt2,
   IconSelector,
   IconShieldLock,
   type Icon,
@@ -25,6 +26,12 @@ const SPACES: Record<string, Space> = {
     platform: 'Stoïk Protect',
     icon: IconRadar2,
     tile: 'bg-linear-to-br from-cyan-5 to-cyan-8',
+  },
+  cpq: {
+    space: 'Sales Space',
+    platform: 'Sales Platform',
+    icon: IconReceipt2,
+    tile: 'bg-linear-to-br from-green-5 to-green-8',
   },
 };
 

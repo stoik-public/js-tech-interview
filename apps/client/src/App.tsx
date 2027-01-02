@@ -3,6 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './layout/AppShell';
 import { ContractPage } from './pages/contract/ContractPage';
 import { ContractsPage } from './pages/ContractsPage';
+import { CpqContractPage } from './pages/cpq/CpqContractPage';
+import { CpqContractsPage } from './pages/cpq/CpqContractsPage';
+import { QuotePage } from './pages/cpq/quote/QuotePage';
+import { QuotesPage } from './pages/cpq/QuotesPage';
 import { ProspectPage } from './pages/prospect/ProspectPage';
 import { ProspectsPage } from './pages/ProspectsPage';
 import { CompaniesPage } from './pages/protect/CompaniesPage';
@@ -29,6 +33,13 @@ export function App() {
             <Route path="companies" element={<CompaniesPage />} />
             <Route path="companies/:companyId" element={<CompanyPage />} />
             <Route path="reports/:reportId" element={<ReportPage />} />
+          </Route>
+          <Route path="cpq">
+            <Route index element={<Navigate to="quotes" replace />} />
+            <Route path="quotes" element={<QuotesPage />} />
+            <Route path="quotes/:quoteId" element={<QuotePage />} />
+            <Route path="contracts" element={<CpqContractsPage />} />
+            <Route path="contracts/:contractId" element={<CpqContractPage />} />
           </Route>
         </Route>
       </Routes>

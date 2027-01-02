@@ -2,12 +2,14 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
+import * as cpq from './cpq';
 import * as insurance from './insurance';
 import * as protect from './protect';
 
 const seeds = [
   { test: 'Insurance', ...insurance },
   { test: 'Protect', ...protect },
+  { test: 'CPQ', ...cpq },
 ];
 
 /** With `ifEmpty`, a test whose data is already there is left as it is. */

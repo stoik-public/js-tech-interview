@@ -5,6 +5,9 @@ import { api } from './api';
 import type {
   Report,
   ContractDetail,
+  CpqQuote,
+  CpqQuoteDetail,
+  ProductQuantity,
   ProspectDetail,
   ProtectCompanyDetail,
   Quote,
@@ -34,6 +37,11 @@ export const queryKeys = {
   everyProtectCompany: ['protect-company'] as const,
   everyDraftReport: ['draft-report'] as const,
   everyReport: ['report'] as const,
+  priceBook: ['price-book'] as const,
+  cpqQuotes: ['cpq-quotes'] as const,
+  cpqQuote: (quoteId: string) => ['cpq-quote', quoteId] as const,
+  cpqContracts: ['cpq-contracts'] as const,
+  cpqContract: (contractId: string) => ['cpq-contract', contractId] as const,
 };
 
 export const useProspects = () =>
@@ -237,5 +245,75 @@ export function useSignalUpdates(companyId: string) {
       },
     }),
     [queryClient, companyId],
+  );
+}
+
+// ─── CPQ ────────────────────────────────────────────────────────────────────
+
+/** The price book in force. It only changes with a release of the API, so it is fetched once. */
+export const usePriceBook = () =>
+  useQuery({ queryKey: queryKeys.priceBook, queryFn: api.priceBook, staleTime: Infinity });
+
+export const useCpqQuotes = () =>
+  useQuery({ queryKey: queryKeys.cpqQuotes, queryFn: api.cpqQuotes });
+
+export const useCpqQuote = (quoteId: string) =>
+  useQuery({ queryKey: queryKeys.cpqQuote(quoteId), queryFn: () => api.cpqQuote(quoteId) });
+
+export const useCpqContracts = () =>
+  useQuery({ queryKey: queryKeys.cpqContracts, queryFn: api.cpqContracts });
+
+export const useCpqContract = (contractId: string) =>
+  useQuery({
+    queryKey: queryKeys.cpqContract(contractId),
+    queryFn: () => api.cpqContract(contractId),
+  });
+
+/** Opens an empty draft quote for a new company. */
+export function useCreateCpqQuote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.createCpqQuote,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.cpqQuotes }),
+  });
+}
+
+/** Signs a draft quote: it leaves the quotes and becomes a contract. */
+export function useSignCpqQuote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (quoteId: string) => api.signCpqQuote(quoteId),
+    onSuccess: (contract) => {
+      // Removed, not invalidated: the cached draft would show an editable form for a signed
+      // quote until the refetch redirects to its contract.
+      queryClient.removeQueries({ queryKey: queryKeys.cpqQuote(contract.quoteId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cpqQuotes });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.cpqContracts });
+    },
+  });
+}
+
+/**
+ * Saving the lines of a draft is split in two, like an insurance quote: the caller applies the
+ * response of the latest change only, so that a slow response to an older change cannot
+ * overwrite it.
+ */
+export function useCpqQuoteUpdates(quoteId: string) {
+  const queryClient = useQueryClient();
+  return useMemo(
+    () => ({
+      /** The API saves the lines and reprices the quote. */
+      save: (lines: ProductQuantity[]) => api.updateCpqQuote(quoteId, lines),
+
+      /** Shows a saved quote where it appears: its page now, the list when it opens. */
+      applySaved: (quote: CpqQuote) => {
+        queryClient.setQueryData<CpqQuoteDetail>(
+          queryKeys.cpqQuote(quoteId),
+          (detail) => detail && { ...detail, ...quote },
+        );
+        void queryClient.invalidateQueries({ queryKey: queryKeys.cpqQuotes });
+      },
+    }),
+    [queryClient, quoteId],
   );
 }

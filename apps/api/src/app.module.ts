@@ -5,6 +5,7 @@ import { CoreModule } from 'src/core/core.module';
 import { DatabaseModule } from 'src/core/infra/db/database.module';
 import { DevModule } from 'src/core/infra/dev/dev.module';
 import { DomainErrorFilter } from 'src/core/infra/http/domain-error.filter';
+import { CpqModule } from 'src/cpq/cpq.module';
 import { DistributionModule } from 'src/distribution/distribution.module';
 import { PricingModule } from 'src/pricing/pricing.module';
 import { ProtectModule } from 'src/protect/protect.module';
@@ -18,6 +19,7 @@ import { ScoringModule } from 'src/scoring/scoring.module';
     DistributionModule,
     ScoringModule,
     ProtectModule,
+    CpqModule,
     DevModule,
   ],
   providers: [
